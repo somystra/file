@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solijon Vault — Shaxsiy Fayl Ombori</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050814;
+      --blue-glow: #0ea5e9;
+      --indigo-glow: #2563eb;
+      --glass-bg: rgba(13, 22, 46, 0.55);
+      --glass-border: rgba(56, 189, 248, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, #03050c 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism yordamchi klassi */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Kirish ekrani */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #login-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 30px;
+      border-radius: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-glow), transparent);
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(14, 165, 233, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);
+    }
+
+    .login-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(5, 10, 24, 0.7);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--blue-glow);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 25px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    #login-status {
+      margin-top: 16px;
+      min-height: 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .status-error {
+      color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    .status-welcome {
+      color: #38bdf8;
+      font-size: 1.05rem;
+      text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Asosiy sahifa */
+    #app-screen {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tepada 1 daqiqa turadigan xavfsizlik banneri */
+    #security-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      backdrop-filter: blur(14px);
+      color: #fecaca;
+      font-size: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
+    }
+
+    #security-banner.show {
+      display: flex;
+    }
+
+    .banner-badge {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--blue-glow);
+      box-shadow: 0 0 14px var(--blue-glow);
+    }
+
+    .brand h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-new {
+      width: auto;
+      padding: 10px 20px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    /* Fayllar gridi */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .file-card {
+      padding: 22px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .file-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .file-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .file-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #f87171;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .file-note {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .file-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .file-date {
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+
+    .btn-download {
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 11px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+
+    /* Modal (+ New) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 22px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PAROL BILAN KIRISH EKRANI -->
+  <div id="login-screen">
+    <div class="login-card glass">
+      <div class="lock-icon">🔒</div>
+      <h1>Shaxsiy Ombor</h1>
+      <p>Davom etish uchun maxsus kirish kodini kiriting</p>
+      <form id="login-form">
+        <div class="input-group">
+          <input type="password" id="access-code" placeholder="Kirish kodi..." autocomplete="off" required />
+        </div>
+        <button type="submit" class="btn-primary">Kirish</button>
+      </form>
+      <div id="login-status"></div>
+    </div>
+  </div>
+
+  <!-- 2. ASOSIY SAYT OYNASI -->
+  <div id="app-screen">
+    <!-- Tepada 1 daqiqa ko'rinib yo'qoladigan yozuv -->
+    <div id="security-banner">
+      <div id="banner-text">Kirish urinishlari tekshirilmoqda...</div>
+      <span class="banner-badge" id="banner-timer">60s</span>
+    </div>
+
+    <header class="glass">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h2>Solijon Cloud Vault</h2>
+      </div>
+      <button class="btn-primary btn-new" id="open-modal-btn">+ New</button>
+    </header>
+
+    <main class="files-grid" id="files-container">
+      <div class="empty-state glass">Yuklanmoqda...</div>
+    </main>
+  </div>
+
+  <!-- 3. YANGI FAYL QO'SHISH MODALI -->
+  <div class="modal-backdrop" id="new-modal">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3>Yangi fayl havolasi qo'shish</h3>
+        <button class="close-modal" id="close-modal-btn">&times;</button>
+      </div>
+      <form id="add-file-form">
+        <div class="input-group">
+          <label for="file-title">Fayl nomi</label>
+          <input type="text" id="file-title" placeholder="Masalan: Loyiha arxivi.zip" required />
+        </div>
+        <div class="input-group">
+          <label for="file-note">Izoh</label>
+          <textarea id="file-note" rows="3" placeholder="Fayl haqida qisqacha ma'lumot..."></textarea>
+        </div>
+        <div class="input-group">
+          <label for="file-url">Yuklab olish linki</label>
+          <input type="url" id="file-url" placeholder="https://..." required />
+        </div>
+        <button type="submit" class="btn-primary" id="save-file-btn">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+      getDatabase, 
+      ref, 
+      push, 
+      set, 
+      onValue, 
+      remove, 
+      query, 
+      limitToLast 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Siz bergan Firebase konfiguratsiyasi
+    const firebaseConfig = {
+      apiKey: "AIzaSyBqKqszWBCMrKIjN0Wb9PxC7wArkjd5FSU",
+      authDomain: "netchat-52007.firebaseapp.com",
+      databaseURL: "https://netchat-52007-default-rtdb.firebaseio.com",
+      projectId: "netchat-52007",
+      storageBucket: "netchat-52007.firebasestorage.app",
+      messagingSenderId: "145404562699",
+      appId: "1:145404562699:web:5eeb4c6abc3e18675b660e",
+      measurementId: "G-YKM3J5YR9F"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // O'zingiz xohlagan kirish kodini shu yerga yozing:
+    const SECRET_CODE = "Solijon2026";
+
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginForm = document.getElementById("login-form");
+    const accessInput = document.getElementById("access-code");
+    const loginStatus = document.getElementById("login-status");
+
+    const securityBanner = document.getElementById("security-banner");
+    const bannerText = document.getElementById("banner-text");
+    const bannerTimer = document.getElementById("banner-timer");
+
+    const filesContainer = document.getElementById("files-container");
+    const newModal = document.getElementById("new-modal");
+    const openModalBtn = document.getElementById("open-modal-btn");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const addFileForm = document.getElementById("add-file-form");
+
+    // Vaqtni chiroyli formatlash funksiyasi
+    function formatDateTime(dateObj = new Date()) {
+      return dateObj.toLocaleString("uz-UZ", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    // 1. PAROLNI TEKSHIRISH
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entered = accessInput.value.trim();
+
+      if (entered === SECRET_CODE) {
+        loginStatus.className = "status-welcome";
+        loginStatus.textContent = "Welcome back, Solijon";
+        accessInput.disabled = true;
+
+        // 1.8 soniya kutib asosiy sahifaga o'tadi
+        setTimeout(() => {
+          loginScreen.classList.add("hidden");
+          appScreen.style.display = "block";
+          initAppData();
+        }, 1800);
+      } else {
+        loginStatus.className = "status-error";
+        loginStatus.textContent = "Error";
+        accessInput.value = "";
+
+        // Xato kirish urinishini bazaga saqlash
+        try {
+          const attemptsRef = ref(db, "failed_attempts");
+          const newAttemptRef = push(attemptsRef);
+          await set(newAttemptRef, {
+            time: formatDateTime(new Date()),
+            timestamp: Date.now()
+          });
+        } catch (err) {
+          console.error("Xato urinishni yozishda muammo:", err);
+        }
+      }
+    });
+
+    // 2. SAYTGA KIRGANDAN KEYIN MA'LUMOTLARNI YUKLASH VA TEPADAGI YOZUVNI KO'RSATISH
+    function initAppData() {
+      // Oxirgi xato kirish urinishlarini tekshirish va tepada 1 daqiqa ko'rsatish
+      const lastAttemptQuery = query(ref(db, "failed_attempts"), limitToLast(1));
+      onValue(lastAttemptQuery, (snapshot) => {
+        if (snapshot.exists()) {
+          let lastTime = "";
+          snapshot.forEach((child) => {
+            lastTime = child.val().time;
+          });
+          bannerText.innerHTML = `⚠️ Saytga oxirgi muvaffaqiyatsiz kirish urinishi: <strong>${lastTime}</strong>`;
+        } else {
+          bannerText.textContent = "✅ Tizim xavfsiz: begona kirish urinishlari qayd etilmagan.";
+        }
+
+        // Bannerni ko'rsatish va 1 daqiqadan (60 soniya) keyin yo'qotish
+        securityBanner.classList.add("show");
+        let secondsLeft = 60;
+        bannerTimer.textContent = `${secondsLeft}s`;
+
+        const countdown = setInterval(() => {
+          secondsLeft--;
+          bannerTimer.textContent = `${secondsLeft}s`;
+          if (secondsLeft <= 0) {
+            clearInterval(countdown);
+            securityBanner.classList.remove("show");
+          }
+        }, 1000);
+      }, { onlyOnce: true });
+
+      // Fayllar ro'yxatini real vaqtda o'qish
+      const filesRef = ref(db, "vault_files");
+      onValue(filesRef, (snapshot) => {
+        filesContainer.innerHTML = "";
+        if (!snapshot.exists()) {
+          filesContainer.innerHTML = `
+            <div class="empty-state glass">
+              Hozircha fayllar yo‘q. Tepa o‘ng tarafdagi <strong>+ New</strong> tugmasini bosib qo‘shing.
+            </div>`;
+          return;
+        }
+
+        const items = [];
+        snapshot.forEach((child) => {
+          items.push({ id: child.key, ...child.val() });
+        });
+
+        // Eng yangilarini tepada ko'rsatish
+        items.reverse().forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "file-card glass";
+          card.innerHTML = `
+            <div>
+              <div class="file-header">
+                <div class="file-title">${escapeHTML(item.title)}</div>
+                <button class="btn-delete" data-id="${item.id}" title="O'chirish">✕</button>
+              </div>
+              <p class="file-note">${escapeHTML(item.note || "Izoh kiritilmagan")}</p>
+            </div>
+            <div class="file-footer">
+              <span class="file-date">${escapeHTML(item.createdAt || "")}</span>
+              <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" download class="btn-download">
+                ⬇ Yuklab olish
+              </a>
+            </div>
+          `;
+          filesContainer.appendChild(card);
+        });
+
+        // O'chirish tugmalarini ulash
+        document.querySelectorAll(".btn-delete").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+            if (confirm("Ushbu fayl havolasini o'chirasizmi?")) {
+              await remove(ref(db, `vault_files/${id}`));
+            }
+          });
+        });
+      });
+    }
+
+    // 3. MODAL (+ NEW) VA YANGI FAYL SAQLASH
+    openModalBtn.addEventListener("click", () => newModal.classList.add("open"));
+    closeModalBtn.addEventListener("click", () => newModal.classList.remove("open"));
+    newModal.addEventListener("click", (e) => {
+      if (e.target === newModal) newModal.classList.remove("open");
+    });
+
+    addFileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("file-title").value.trim();
+      const note = document.getElementById("file-note").value.trim();
+      const url = document.getElementById("file-url").value.trim();
+
+      if (!title || !url) return;
+
+      const saveBtn = document.getElementById("save-file-btn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saqlanmoqda...";
+
+      try {
+        const filesRef = ref(db, "vault_files");
+        const newFileRef = push(filesRef);
+        await set(newFileRef, {
+          title,
+          note,
+          url,
+          createdAt: formatDateTime(new Date())
+        });
+
+        addFileForm.reset();
+        newModal.classList.remove("open");
+      } catch (err) {
+        alert("Saqlashda xatolik yuz berdi: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Saqlash";
+      }
+    });
+
+    // XSS himoyasi uchun yordamchi funksiya
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
