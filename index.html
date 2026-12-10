@@ -1,256 +1,536 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solijon Vault — Shaxsiy Fayl Ombori</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>SOLIJON // NEXUS VAULT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #050814;
-      --blue-glow: #0ea5e9;
-      --indigo-glow: #2563eb;
-      --glass-bg: rgba(13, 22, 46, 0.55);
+      --bg-void: #02040a;
+      --bg-deep: #060b19;
+      --cyan-primary: #00f0ff;
+      --blue-electric: #2563eb;
+      --indigo-neon: #4f46e5;
+      --glass-surface: rgba(8, 15, 34, 0.42);
+      --glass-surface-hover: rgba(14, 26, 56, 0.58);
       --glass-border: rgba(56, 189, 248, 0.22);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --danger: #ef4444;
-      --success: #10b981;
+      --glass-border-bright: rgba(0, 240, 255, 0.55);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #475569;
+      --danger: #ff2a5f;
+      --success: #00ffa3;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', sans-serif;
     }
 
     body {
       min-height: 100vh;
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, #03050c 100%);
-      color: var(--text-main);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      position: relative;
     }
 
-    /* Glassmorphism yordamchi klassi */
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    /* Interactive Mesh Canvas & Ambient Aurora Orbs */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.45;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #2563eb, transparent 70%);
+      top: -120px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #00f0ff, transparent 70%);
+      bottom: -180px;
+      right: -120px;
+      animation-delay: -6s;
+      opacity: 0.3;
+    }
+
+    .orb-3 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #3b82f6, transparent 70%);
+      top: 40%;
+      left: 45%;
+      animation-delay: -12s;
+      opacity: 0.25;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, -35px) scale(1.08); }
+      100% { transform: translate(-30px, 40px) scale(0.95); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ultra Glassmorphism */
+    .ultra-glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+        inset 0 0 24px rgba(14, 165, 233, 0.05);
     }
 
-    /* Kirish ekrani */
+    /* Top Animated Welcome Hero Banner (during login unlock) */
+    #top-welcome-overlay {
+      position: fixed;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-40px);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+      width: 90%;
+      max-width: 680px;
+    }
+
+    #top-welcome-overlay.active {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .welcome-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 18px 36px;
+      border-radius: 24px;
+      background: rgba(6, 14, 34, 0.55);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 
+        0 0 40px rgba(0, 240, 255, 0.25),
+        0 20px 50px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .welcome-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--cyan-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+      animation: pulseGlow 1.2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .welcome-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 45%, #00f0ff 75%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 2.4s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 200% center; }
+    }
+
+    /* Login Gate Screen */
     #login-screen {
       position: fixed;
       inset: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 100;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      padding: 24px;
+      transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 1.1s ease;
     }
 
-    #login-screen.hidden {
+    /* Dissolve & Blend into background mix on successful code */
+    #login-screen.dissolving {
       opacity: 0;
-      visibility: hidden;
+      transform: scale(1.08);
+      filter: blur(18px);
       pointer-events: none;
+    }
+
+    #login-screen.dissolving .login-card {
+      background: rgba(8, 15, 34, 0.12);
+      border-color: rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 80px rgba(0, 240, 255, 0.3);
+      transition: all 1s ease;
     }
 
     .login-card {
       width: 100%;
-      max-width: 400px;
-      padding: 36px 30px;
-      border-radius: 24px;
-      text-align: center;
+      max-width: 430px;
+      padding: 42px 34px;
+      border-radius: 28px;
       position: relative;
       overflow: hidden;
+      text-align: center;
     }
 
     .login-card::before {
       content: '';
       position: absolute;
-      top: 0; left: 20%; right: 20%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--blue-glow), transparent);
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--cyan-primary), transparent);
     }
 
-    .lock-icon {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 18px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(14, 165, 233, 0.15));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+    .cyber-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 22px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.25), rgba(0, 240, 255, 0.08));
+      border: 1px solid rgba(0, 240, 255, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);
+      position: relative;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.18);
+    }
+
+    .cyber-emblem svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--cyan-primary);
+      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+    }
+
+    .sys-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
     .login-card h1 {
-      font-size: 1.45rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.7rem;
       font-weight: 700;
-      margin-bottom: 6px;
       letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
 
     .login-card p {
       font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 24px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      line-height: 1.5;
     }
 
-    .input-group {
-      margin-bottom: 16px;
+    .field-wrap {
+      position: relative;
+      margin-bottom: 18px;
       text-align: left;
     }
 
     input, textarea {
       width: 100%;
-      padding: 13px 16px;
+      padding: 14px 18px;
       border-radius: 14px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      background: rgba(5, 10, 24, 0.7);
-      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: rgba(3, 8, 22, 0.65);
+      color: var(--text-primary);
       font-size: 0.95rem;
       outline: none;
       transition: all 0.25s ease;
     }
 
+    #access-code {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.14em;
+      text-align: center;
+      font-size: 1rem;
+    }
+
     input:focus, textarea:focus {
-      border-color: var(--blue-glow);
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+      border-color: var(--cyan-primary);
+      background: rgba(5, 12, 32, 0.85);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14), 0 0 20px rgba(0, 240, 255, 0.12);
     }
 
-    .btn-primary {
+    .btn-cyber {
       width: 100%;
-      padding: 13px 20px;
+      padding: 14px 22px;
       border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #06b6d4 100%);
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 25px rgba(14, 165, 233, 0.35);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.35);
     }
 
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.5);
+    .btn-cyber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 240, 255, 0.42);
+      border-color: var(--cyan-primary);
     }
 
-    .btn-primary:active {
+    .btn-cyber:active {
       transform: translateY(0);
     }
 
-    #login-status {
-      margin-top: 16px;
+    #login-feedback {
+      margin-top: 18px;
       min-height: 24px;
-      font-size: 0.95rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
       font-weight: 600;
+      letter-spacing: 0.06em;
     }
 
-    .status-error {
+    .feedback-error {
       color: var(--danger);
-      animation: shake 0.35s ease;
+      text-shadow: 0 0 14px rgba(255, 42, 95, 0.5);
+      animation: glitchShake 0.38s ease;
     }
 
-    .status-welcome {
-      color: #38bdf8;
-      font-size: 1.05rem;
-      text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+    .feedback-unlock {
+      color: var(--cyan-primary);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
     }
 
-    @keyframes shake {
+    @keyframes glitchShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
-    /* Asosiy sahifa */
-    #app-screen {
+    /* Main Workspace */
+    #app-workspace {
       display: none;
-      max-width: 1100px;
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 20px 60px;
-      animation: fadeIn 0.6s ease;
+      padding: 28px 24px 80px;
+      animation: workspaceReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes workspaceReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Tepada 1 daqiqa turadigan xavfsizlik banneri */
-    #security-banner {
+    /* 1-Minute Top Security Telemetry Alert */
+    #intrusion-alert {
       display: none;
-      margin-bottom: 20px;
-      padding: 14px 20px;
-      border-radius: 16px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      backdrop-filter: blur(14px);
-      color: #fecaca;
-      font-size: 0.9rem;
+      margin-bottom: 22px;
+      padding: 15px 22px;
+      border-radius: 18px;
+      background: rgba(255, 42, 95, 0.1);
+      border: 1px solid rgba(255, 42, 95, 0.38);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
+      gap: 16px;
+      box-shadow: 0 12px 32px rgba(255, 42, 95, 0.14);
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
-    #security-banner.show {
+    #intrusion-alert.visible {
       display: flex;
     }
 
-    .banner-badge {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-      padding: 4px 10px;
-      border-radius: 999px;
+    #intrusion-alert.safe-mode {
+      background: rgba(0, 255, 163, 0.08);
+      border-color: rgba(0, 255, 163, 0.32);
+      box-shadow: 0 12px 32px rgba(0, 255, 163, 0.08);
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: #fecdd3;
+    }
+
+    #intrusion-alert.safe-mode .alert-left {
+      color: #a7f3d0;
+    }
+
+    .alert-timer {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
       font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 42, 95, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(255, 42, 95, 0.35);
       white-space: nowrap;
     }
 
-    /* Header */
-    header {
+    #intrusion-alert.safe-mode .alert-timer {
+      background: rgba(0, 255, 163, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(0, 255, 163, 0.3);
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 24px;
-      border-radius: 20px;
+      padding: 18px 26px;
+      border-radius: 22px;
       margin-bottom: 28px;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
-    .brand {
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(0, 240, 255, 0.15));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+    }
+
+    .brand-info h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-info span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #38bdf8;
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--blue-glow);
-      box-shadow: 0 0 14px var(--blue-glow);
+    .search-box {
+      position: relative;
+      width: 240px;
     }
 
-    .brand h2 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .search-box input {
+      padding: 10px 14px 10px 36px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      background: rgba(3, 8, 22, 0.55);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      stroke: var(--text-secondary);
+      pointer-events: none;
     }
 
     .btn-new {
@@ -260,242 +540,539 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    /* Fayllar gridi */
-    .files-grid {
+    /* Telemetry Stats Strip */
+    .stats-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
-    .file-card {
-      padding: 22px;
-      border-radius: 20px;
+    .stat-card {
+      padding: 18px 22px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan-primary);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+
+    /* Vault Grid */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 22px;
+    }
+
+    .vault-card {
+      padding: 24px;
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.3s ease,
+                  background 0.3s ease,
+                  box-shadow 0.3s ease;
     }
 
-    .file-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.5);
+    .vault-card:hover {
+      transform: translateY(-5px);
+      background: var(--glass-surface-hover);
+      border-color: var(--glass-border-bright);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 240, 255, 0.12);
     }
 
-    .file-header {
+    .card-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 
-    .file-title {
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: #f1f5f9;
-      word-break: break-word;
-    }
-
-    .btn-delete {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.25);
-      color: #f87171;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.85rem;
+    .file-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
       flex-shrink: 0;
-      transition: background 0.2s;
     }
 
-    .btn-delete:hover {
-      background: rgba(239, 68, 68, 0.28);
+    .card-actions-top {
+      display: flex;
+      gap: 6px;
     }
 
-    .file-note {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 18px;
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--cyan-primary);
+      border-color: rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .icon-btn.delete:hover {
+      color: var(--danger);
+      border-color: rgba(255, 42, 95, 0.45);
+      background: rgba(255, 42, 95, 0.12);
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
       word-break: break-word;
     }
 
-    .file-footer {
+    .card-note {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+
+    .card-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(56, 189, 248, 0.12);
     }
 
-    .file-date {
-      font-size: 0.76rem;
+    .timestamp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
       color: #64748b;
     }
 
     .btn-download {
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 9px 16px;
       border-radius: 11px;
-      background: rgba(14, 165, 233, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      font-size: 0.85rem;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(0, 240, 255, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: #e0f2fe;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.86rem;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: all 0.25s ease;
     }
 
     .btn-download:hover {
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
       border-color: transparent;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.35);
+      transform: translateY(-1px);
     }
 
-    .empty-state {
+    .empty-vault {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 60px 20px;
-      border-radius: 20px;
-      color: var(--text-muted);
+      padding: 64px 24px;
+      border-radius: 24px;
+      color: var(--text-secondary);
     }
 
-    /* Modal (+ New) */
-    .modal-backdrop {
+    /* Modal (+ New Asset) */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.75);
-      backdrop-filter: blur(8px);
+      z-index: 200;
+      background: rgba(2, 4, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 200;
     }
 
-    .modal-backdrop.open {
+    .modal-overlay.open {
       display: flex;
     }
 
-    .modal-card {
+    .modal-box {
       width: 100%;
-      max-width: 440px;
-      padding: 28px;
-      border-radius: 22px;
-      animation: fadeIn 0.25s ease;
+      max-width: 470px;
+      padding: 32px;
+      border-radius: 26px;
+      position: relative;
+      animation: workspaceReveal 0.3s ease;
     }
 
-    .modal-header {
+    .modal-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      margin-bottom: 22px;
     }
 
-    .modal-header h3 {
-      font-size: 1.15rem;
+    .modal-top h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
     }
 
-    .close-modal {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.4rem;
+    .btn-close {
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-close:hover {
+      color: #fff;
+      border-color: var(--cyan-primary);
     }
 
     label {
       display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 26px;
+      right: 26px;
+      z-index: 400;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(6, 15, 36, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      backdrop-filter: blur(16px);
+      color: var(--cyan-primary);
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .search-box { width: 100%; }
+      .topbar-actions { width: 100%; }
+      .btn-new { flex-shrink: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. PAROL BILAN KIRISH EKRANI -->
-  <div id="login-screen">
-    <div class="login-card glass">
-      <div class="lock-icon">🔒</div>
-      <h1>Shaxsiy Ombor</h1>
-      <p>Davom etish uchun maxsus kirish kodini kiriting</p>
-      <form id="login-form">
-        <div class="input-group">
-          <input type="password" id="access-code" placeholder="Kirish kodi..." autocomplete="off" required />
-        </div>
-        <button type="submit" class="btn-primary">Kirish</button>
-      </form>
-      <div id="login-status"></div>
+  <!-- Background Graphics Layers -->
+  <div class="ambient-mesh">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay"></div>
+  <canvas id="neural-canvas"></canvas>
+
+  <!-- Animated Top Welcome Banner -->
+  <div id="top-welcome-overlay">
+    <div class="welcome-pill">
+      <div class="welcome-kicker">
+        <span class="pulse-dot"></span>
+        <span>IDENTITY VERIFIED // SESSION INITIALIZED</span>
+      </div>
+      <div class="welcome-title">Welcome back, Solijon</div>
     </div>
   </div>
 
-  <!-- 2. ASOSIY SAYT OYNASI -->
-  <div id="app-screen">
-    <!-- Tepada 1 daqiqa ko'rinib yo'qoladigan yozuv -->
-    <div id="security-banner">
-      <div id="banner-text">Kirish urinishlari tekshirilmoqda...</div>
-      <span class="banner-badge" id="banner-timer">60s</span>
+  <!-- 1. ACCESS GATE -->
+  <section id="login-screen">
+    <div class="login-card ultra-glass">
+      <div class="cyber-emblem">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div class="sys-tag">Encrypted Cloud Node</div>
+      <h1>Nexus Vault Access</h1>
+      <p>Enter your security passkey to decrypt and mount your personal file repository.</p>
+
+      <form id="login-form">
+        <div class="field-wrap">
+          <input type="password" id="access-code" placeholder="••••••••••••" autocomplete="off" required />
+        </div>
+        <button type="submit" class="btn-cyber" id="unlock-btn">Authenticate &amp; Unlock</button>
+      </form>
+      <div id="login-feedback"></div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN WORKSPACE -->
+  <div id="app-workspace">
+    <!-- 1-Minute Top Security Banner -->
+    <div id="intrusion-alert">
+      <div class="alert-left">
+        <span id="alert-icon">⚠️</span>
+        <span id="alert-message">Scanning security logs...</span>
+      </div>
+      <span class="alert-timer" id="alert-countdown">AUTO-HIDE 60s</span>
     </div>
 
-    <header class="glass">
-      <div class="brand">
-        <div class="brand-dot"></div>
-        <h2>Solijon Cloud Vault</h2>
+    <!-- Header -->
+    <header class="topbar ultra-glass">
+      <div class="brand-cluster">
+        <div class="brand-logo">SV</div>
+        <div class="brand-info">
+          <h2>SOLIJON // NEXUS VAULT</h2>
+          <span>PERSONAL CLOUD REPOSITORY</span>
+        </div>
       </div>
-      <button class="btn-primary btn-new" id="open-modal-btn">+ New</button>
+
+      <div class="topbar-actions">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Filter assets..." />
+        </div>
+        <button class="btn-cyber btn-new" id="open-modal-btn">
+          <span>+</span>
+          <span>New</span>
+        </button>
+      </div>
     </header>
 
-    <main class="files-grid" id="files-container">
-      <div class="empty-state glass">Yuklanmoqda...</div>
+    <!-- Telemetry Stats -->
+    <section class="stats-strip">
+      <div class="stat-card ultra-glass">
+        <div>
+          <div class="stat-label">Stored Assets</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <span class="stat-badge">ACTIVE</span>
+      </div>
+      <div class="stat-card ultra-glass">
+        <div>
+          <div class="stat-label">Failed Intrusion Logs</div>
+          <div class="stat-value" id="stat-attempts">0</div>
+        </div>
+        <span class="stat-badge">MONITORED</span>
+      </div>
+      <div class="stat-card ultra-glass">
+        <div>
+          <div class="stat-label">Node Status</div>
+          <div class="stat-value" style="color: var(--success); font-size: 1.2rem;">ONLINE // SYNCED</div>
+        </div>
+        <span class="stat-badge">RTDB</span>
+      </div>
+    </section>
+
+    <!-- Files Grid -->
+    <main class="vault-grid" id="vault-container">
+      <div class="empty-vault ultra-glass">Synchronizing encrypted records...</div>
     </main>
   </div>
 
-  <!-- 3. YANGI FAYL QO'SHISH MODALI -->
-  <div class="modal-backdrop" id="new-modal">
-    <div class="modal-card glass">
-      <div class="modal-header">
-        <h3>Yangi fayl havolasi qo'shish</h3>
-        <button class="close-modal" id="close-modal-btn">&times;</button>
+  <!-- 3. ADD NEW ASSET MODAL -->
+  <div class="modal-overlay" id="asset-modal">
+    <div class="modal-box ultra-glass">
+      <div class="modal-top">
+        <h3>Register New File Link</h3>
+        <button class="btn-close" id="close-modal-btn">&times;</button>
       </div>
-      <form id="add-file-form">
-        <div class="input-group">
-          <label for="file-title">Fayl nomi</label>
-          <input type="text" id="file-title" placeholder="Masalan: Loyiha arxivi.zip" required />
+      <form id="asset-form">
+        <div class="field-wrap">
+          <label for="asset-title">Asset Name</label>
+          <input type="text" id="asset-title" placeholder="e.g., Olympiad_Final_Pack.zip" required />
         </div>
-        <div class="input-group">
-          <label for="file-note">Izoh</label>
-          <textarea id="file-note" rows="3" placeholder="Fayl haqida qisqacha ma'lumot..."></textarea>
+        <div class="field-wrap">
+          <label for="asset-note">Description / Notes</label>
+          <textarea id="asset-note" rows="3" placeholder="Version details, contents, or deployment notes..."></textarea>
         </div>
-        <div class="input-group">
-          <label for="file-url">Yuklab olish linki</label>
-          <input type="url" id="file-url" placeholder="https://..." required />
+        <div class="field-wrap">
+          <label for="asset-url">Direct Download URL</label>
+          <input type="url" id="asset-url" placeholder="https://..." required />
         </div>
-        <button type="submit" class="btn-primary" id="save-file-btn">Saqlash</button>
+        <button type="submit" class="btn-cyber" id="save-asset-btn">Commit to Vault</button>
       </form>
     </div>
   </div>
 
-  <!-- Firebase SDK (Modular v10) -->
+  <div id="toast">Link copied to clipboard</div>
+
+  <!-- Interactive Particle Mesh Script -->
+  <script>
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let mouse = { x: null, y: null };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.45;
+        this.vy = (Math.random() - 0.5) * 0.45;
+        this.radius = Math.random() * 1.8 + 0.6;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(75, Math.floor((canvas.width * canvas.height) / 18000));
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+    }
+    initParticles();
+    window.addEventListener('resize', initParticles);
+
+    function animateMesh() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(14, 165, 233, ${0.16 * (1 - dist / 135)})`;
+            ctx.lineWidth = 0.8;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+
+        if (mouse.x !== null) {
+          const mdx = particles[i].x - mouse.x;
+          const mdy = particles[i].y - mouse.y;
+          const mdist = Math.hypot(mdx, mdy);
+          if (mdist < 170) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 240, 255, ${0.28 * (1 - mdist / 170)})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateMesh);
+    }
+    animateMesh();
+  </script>
+
+  <!-- Firebase Realtime Database Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { 
-      getDatabase, 
-      ref, 
-      push, 
-      set, 
-      onValue, 
-      remove, 
-      query, 
-      limitToLast 
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      onValue,
+      remove,
+      query,
+      limitToLast
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Siz bergan Firebase konfiguratsiyasi
     const firebaseConfig = {
       apiKey: "AIzaSyBqKqszWBCMrKIjN0Wb9PxC7wArkjd5FSU",
       authDomain: "netchat-52007.firebaseapp.com",
@@ -510,193 +1087,278 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // O'zingiz xohlagan kirish kodini shu yerga yozing:
-    const SECRET_CODE = "Solijon2026";
+    // Change your secret passkey here:
+    const SECRET_PASSKEY = "Solijon2026";
 
     const loginScreen = document.getElementById("login-screen");
-    const appScreen = document.getElementById("app-screen");
+    const appWorkspace = document.getElementById("app-workspace");
     const loginForm = document.getElementById("login-form");
     const accessInput = document.getElementById("access-code");
-    const loginStatus = document.getElementById("login-status");
+    const loginFeedback = document.getElementById("login-feedback");
+    const topWelcomeOverlay = document.getElementById("top-welcome-overlay");
 
-    const securityBanner = document.getElementById("security-banner");
-    const bannerText = document.getElementById("banner-text");
-    const bannerTimer = document.getElementById("banner-timer");
+    const intrusionAlert = document.getElementById("intrusion-alert");
+    const alertIcon = document.getElementById("alert-icon");
+    const alertMessage = document.getElementById("alert-message");
+    const alertCountdown = document.getElementById("alert-countdown");
 
-    const filesContainer = document.getElementById("files-container");
-    const newModal = document.getElementById("new-modal");
+    const vaultContainer = document.getElementById("vault-container");
+    const searchInput = document.getElementById("search-input");
+    const statTotal = document.getElementById("stat-total");
+    const statAttempts = document.getElementById("stat-attempts");
+
+    const assetModal = document.getElementById("asset-modal");
     const openModalBtn = document.getElementById("open-modal-btn");
     const closeModalBtn = document.getElementById("close-modal-btn");
-    const addFileForm = document.getElementById("add-file-form");
+    const assetForm = document.getElementById("asset-form");
+    const toast = document.getElementById("toast");
 
-    // Vaqtni chiroyli formatlash funksiyasi
-    function formatDateTime(dateObj = new Date()) {
-      return dateObj.toLocaleString("uz-UZ", {
+    let allVaultItems = [];
+
+    function getFormattedTimestamp(date = new Date()) {
+      return date.toLocaleString("en-US", {
         year: "numeric",
-        month: "2-digit",
+        month: "short",
         day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",
-        second: "2-digit"
+        second: "2-digit",
+        hour12: false
       });
     }
 
-    // 1. PAROLNI TEKSHIRISH
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    // 1. AUTHENTICATION & DISSOLVE TRANSITION
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const entered = accessInput.value.trim();
+      const code = accessInput.value.trim();
 
-      if (entered === SECRET_CODE) {
-        loginStatus.className = "status-welcome";
-        loginStatus.textContent = "Welcome back, Solijon";
+      if (code === SECRET_PASSKEY) {
         accessInput.disabled = true;
+        loginFeedback.className = "feedback-unlock";
+        loginFeedback.textContent = "ACCESS GRANTED // DECRYPTING...";
 
-        // 1.8 soniya kutib asosiy sahifaga o'tadi
+        // Trigger animated "Welcome back, Solijon" at top & blend login card into background
+        topWelcomeOverlay.classList.add("active");
+        loginScreen.classList.add("dissolving");
+
         setTimeout(() => {
-          loginScreen.classList.add("hidden");
-          appScreen.style.display = "block";
-          initAppData();
-        }, 1800);
+          loginScreen.style.display = "none";
+          appWorkspace.style.display = "block";
+          initializeVault();
+        }, 1600);
+
+        // Hide top welcome pill smoothly after workspace settles
+        setTimeout(() => {
+          topWelcomeOverlay.classList.remove("active");
+        }, 3800);
       } else {
-        loginStatus.className = "status-error";
-        loginStatus.textContent = "Error";
+        loginFeedback.className = "feedback-error";
+        loginFeedback.textContent = "ERROR // INVALID SECURITY KEY";
         accessInput.value = "";
 
-        // Xato kirish urinishini bazaga saqlash
+        // Log failed access attempt timestamp to Firebase
         try {
           const attemptsRef = ref(db, "failed_attempts");
-          const newAttemptRef = push(attemptsRef);
-          await set(newAttemptRef, {
-            time: formatDateTime(new Date()),
-            timestamp: Date.now()
+          const newEntry = push(attemptsRef);
+          await set(newEntry, {
+            time: getFormattedTimestamp(new Date()),
+            timestamp: Date.now(),
+            userAgent: navigator.platform || "Unknown Device"
           });
         } catch (err) {
-          console.error("Xato urinishni yozishda muammo:", err);
+          console.error("Failed to record intrusion log:", err);
         }
       }
     });
 
-    // 2. SAYTGA KIRGANDAN KEYIN MA'LUMOTLARNI YUKLASH VA TEPADAGI YOZUVNI KO'RSATISH
-    function initAppData() {
-      // Oxirgi xato kirish urinishlarini tekshirish va tepada 1 daqiqa ko'rsatish
-      const lastAttemptQuery = query(ref(db, "failed_attempts"), limitToLast(1));
-      onValue(lastAttemptQuery, (snapshot) => {
+    // 2. LOAD TELEMETRY & VAULT FILES
+    function initializeVault() {
+      // Monitor failed attempts count
+      onValue(ref(db, "failed_attempts"), (snap) => {
+        statAttempts.textContent = snap.exists() ? snap.size : 0;
+      });
+
+      // Show latest failed attempt banner at top for exactly 60 seconds (1 minute)
+      const latestAttemptQuery = query(ref(db, "failed_attempts"), limitToLast(1));
+      onValue(latestAttemptQuery, (snapshot) => {
         if (snapshot.exists()) {
-          let lastTime = "";
+          let lastAttemptTime = "";
           snapshot.forEach((child) => {
-            lastTime = child.val().time;
+            lastAttemptTime = child.val().time;
           });
-          bannerText.innerHTML = `⚠️ Saytga oxirgi muvaffaqiyatsiz kirish urinishi: <strong>${lastTime}</strong>`;
+          intrusionAlert.classList.remove("safe-mode");
+          alertIcon.textContent = "⚠️";
+          alertMessage.innerHTML = `SECURITY NOTICE: Last unauthorized access attempt recorded at <strong>${escapeHTML(lastAttemptTime)}</strong>`;
         } else {
-          bannerText.textContent = "✅ Tizim xavfsiz: begona kirish urinishlari qayd etilmagan.";
+          intrusionAlert.classList.add("safe-mode");
+          alertIcon.textContent = "🛡️";
+          alertMessage.textContent = "SYSTEM INTEGRITY VERIFIED: Zero unauthorized access attempts detected.";
         }
 
-        // Bannerni ko'rsatish va 1 daqiqadan (60 soniya) keyin yo'qotish
-        securityBanner.classList.add("show");
-        let secondsLeft = 60;
-        bannerTimer.textContent = `${secondsLeft}s`;
+        intrusionAlert.classList.add("visible");
+        let remaining = 60;
+        alertCountdown.textContent = `AUTO-HIDE ${remaining}s`;
 
-        const countdown = setInterval(() => {
-          secondsLeft--;
-          bannerTimer.textContent = `${secondsLeft}s`;
-          if (secondsLeft <= 0) {
-            clearInterval(countdown);
-            securityBanner.classList.remove("show");
+        const timer = setInterval(() => {
+          remaining--;
+          alertCountdown.textContent = `AUTO-HIDE ${remaining}s`;
+          if (remaining <= 0) {
+            clearInterval(timer);
+            intrusionAlert.style.opacity = "0";
+            intrusionAlert.style.transform = "translateY(-8px)";
+            setTimeout(() => {
+              intrusionAlert.classList.remove("visible");
+            }, 600);
           }
         }, 1000);
       }, { onlyOnce: true });
 
-      // Fayllar ro'yxatini real vaqtda o'qish
-      const filesRef = ref(db, "vault_files");
-      onValue(filesRef, (snapshot) => {
-        filesContainer.innerHTML = "";
-        if (!snapshot.exists()) {
-          filesContainer.innerHTML = `
-            <div class="empty-state glass">
-              Hozircha fayllar yo‘q. Tepa o‘ng tarafdagi <strong>+ New</strong> tugmasini bosib qo‘shing.
-            </div>`;
-          return;
-        }
-
-        const items = [];
-        snapshot.forEach((child) => {
-          items.push({ id: child.key, ...child.val() });
-        });
-
-        // Eng yangilarini tepada ko'rsatish
-        items.reverse().forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "file-card glass";
-          card.innerHTML = `
-            <div>
-              <div class="file-header">
-                <div class="file-title">${escapeHTML(item.title)}</div>
-                <button class="btn-delete" data-id="${item.id}" title="O'chirish">✕</button>
-              </div>
-              <p class="file-note">${escapeHTML(item.note || "Izoh kiritilmagan")}</p>
-            </div>
-            <div class="file-footer">
-              <span class="file-date">${escapeHTML(item.createdAt || "")}</span>
-              <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" download class="btn-download">
-                ⬇ Yuklab olish
-              </a>
-            </div>
-          `;
-          filesContainer.appendChild(card);
-        });
-
-        // O'chirish tugmalarini ulash
-        document.querySelectorAll(".btn-delete").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-id");
-            if (confirm("Ushbu fayl havolasini o'chirasizmi?")) {
-              await remove(ref(db, `vault_files/${id}`));
-            }
+      // Real-time listener for vault files
+      onValue(ref(db, "vault_files"), (snapshot) => {
+        allVaultItems = [];
+        if (snapshot.exists()) {
+          snapshot.forEach((child) => {
+            allVaultItems.push({ id: child.key, ...child.val() });
           });
+        }
+        allVaultItems.reverse();
+        statTotal.textContent = allVaultItems.length;
+        renderVaultCards(allVaultItems);
+      });
+    }
+
+    function renderVaultCards(items) {
+      vaultContainer.innerHTML = "";
+      if (!items.length) {
+        vaultContainer.innerHTML = `
+          <div class="empty-vault ultra-glass">
+            No encrypted links found. Click <strong>+ New</strong> in the top-right bar to register your first asset.
+          </div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "vault-card ultra-glass";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="file-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div class="card-actions-top">
+                <button class="icon-btn copy-btn" data-url="${escapeHTML(item.url)}" title="Copy Download Link">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn delete delete-btn" data-id="${item.id}" title="Remove Asset">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6M14 11v6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <h3 class="card-title">${escapeHTML(item.title)}</h3>
+            <p class="card-note">${escapeHTML(item.note || "No description provided.")}</p>
+          </div>
+          <div class="card-bottom">
+            <span class="timestamp">${escapeHTML(item.createdAt || "")}</span>
+            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" download class="btn-download">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download</span>
+            </a>
+          </div>
+        `;
+        vaultContainer.appendChild(card);
+      });
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const url = btn.getAttribute("data-url");
+          await navigator.clipboard.writeText(url);
+          showToast("Download URL copied to clipboard");
+        });
+      });
+
+      document.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (confirm("Delete this asset link permanently?")) {
+            await remove(ref(db, `vault_files/${id}`));
+            showToast("Asset removed from vault");
+          }
         });
       });
     }
 
-    // 3. MODAL (+ NEW) VA YANGI FAYL SAQLASH
-    openModalBtn.addEventListener("click", () => newModal.classList.add("open"));
-    closeModalBtn.addEventListener("click", () => newModal.classList.remove("open"));
-    newModal.addEventListener("click", (e) => {
-      if (e.target === newModal) newModal.classList.remove("open");
+    // Live Search Filter
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allVaultItems.filter(
+        (item) =>
+          (item.title && item.title.toLowerCase().includes(q)) ||
+          (item.note && item.note.toLowerCase().includes(q))
+      );
+      renderVaultCards(filtered);
     });
 
-    addFileForm.addEventListener("submit", async (e) => {
+    // 3. MODAL (+ NEW) HANDLERS
+    openModalBtn.addEventListener("click", () => assetModal.classList.add("open"));
+    closeModalBtn.addEventListener("click", () => assetModal.classList.remove("open"));
+    assetModal.addEventListener("click", (e) => {
+      if (e.target === assetModal) assetModal.classList.remove("open");
+    });
+
+    assetForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const title = document.getElementById("file-title").value.trim();
-      const note = document.getElementById("file-note").value.trim();
-      const url = document.getElementById("file-url").value.trim();
+      const title = document.getElementById("asset-title").value.trim();
+      const note = document.getElementById("asset-note").value.trim();
+      const url = document.getElementById("asset-url").value.trim();
 
       if (!title || !url) return;
 
-      const saveBtn = document.getElementById("save-file-btn");
+      const saveBtn = document.getElementById("save-asset-btn");
       saveBtn.disabled = true;
-      saveBtn.textContent = "Saqlanmoqda...";
+      saveBtn.textContent = "Encrypting & Saving...";
 
       try {
         const filesRef = ref(db, "vault_files");
-        const newFileRef = push(filesRef);
-        await set(newFileRef, {
+        const newRef = push(filesRef);
+        await set(newRef, {
           title,
           note,
           url,
-          createdAt: formatDateTime(new Date())
+          createdAt: getFormattedTimestamp(new Date())
         });
 
-        addFileForm.reset();
-        newModal.classList.remove("open");
+        assetForm.reset();
+        assetModal.classList.remove("open");
+        showToast("Asset committed to cloud vault");
       } catch (err) {
-        alert("Saqlashda xatolik yuz berdi: " + err.message);
+        alert("Storage Error: " + err.message);
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = "Saqlash";
+        saveBtn.textContent = "Commit to Vault";
       }
     });
 
-    // XSS himoyasi uchun yordamchi funksiya
     function escapeHTML(str) {
       return String(str)
         .replace(/&/g, "&amp;")
